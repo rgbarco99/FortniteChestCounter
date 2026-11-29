@@ -584,6 +584,11 @@ main.live { padding: 0 24px 14px; }
 .t-scope .hint { color: var(--ink-2); font-size: 12.5px; }
 .l-pill.treasure { border-color: var(--gold); color: var(--gold); font-size: 15px; }
 .l-pill.treasure i { background: var(--gold); animation: l-blink 1.2s ease-in-out infinite; }
+/* Lo que le queda al evento: avisa, no apremia, así que no parpadea */
+.l-pill.event { font-size: 13px; letter-spacing: 0.02em; }
+.l-pill.event b { font-weight: 700; margin-left: 5px; }
+.l-pill.event.golden { border-color: color-mix(in srgb, var(--gold) 55%, transparent); color: var(--ink); }
+.l-pill.event.golden i { background: var(--gold); }
 .l-pill.done { border-color: var(--ink-2); color: var(--ink); }
 .l-pill.done i { background: var(--ink-2); }
 .l-pill.search { border-color: var(--gold); color: var(--ink); }
@@ -701,6 +706,29 @@ main.live { padding: 0 24px 14px; }
 .t-pace .row .was { color: var(--ink-3); }
 .t-pace .row .arrow { color: var(--ink-3); text-align: center; }
 .t-pace .row .now { color: var(--gold); font-weight: 600; }
+.t-pace .row .who small { color: var(--ink-3); font-size: 11.5px; margin-left: 6px; }
+/* Lo que sigue en juego de otras semanas: solo durante la Semana dorada */
+.t-others { background: var(--card); border-radius: var(--radius); padding: 13px 16px 14px; margin-top: 10px; }
+.t-others h2 { margin: 0; font-size: 19px; font-stretch: 75%; }
+.t-others .hint { color: var(--ink-2); font-size: 13px; margin: 3px 0 10px; max-width: 100ch; }
+.t-others .rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 6px; }
+.t-others .row { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; background: var(--card-raised); border-radius: 9px; padding: 6px 10px 6px 6px; }
+.t-others .pic { width: 54px; height: 38px; border-radius: 6px; background: var(--card); display: grid; place-items: center; overflow: hidden; }
+.t-others .pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.t-others .pic .glyph { color: var(--ink-3); font-weight: 700; }
+.t-others .who { min-width: 0; }
+.t-others .who b, .t-others .who small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-others .who b { font-size: 13.5px; font-weight: 600; }
+.t-others .who small { color: var(--ink-3); font-size: 11.5px; }
+.t-others .odds { color: var(--gold); font-size: 14.5px; font-weight: 700; text-align: right; }
+.t-card .odds .gold { color: var(--gold); }
+/* La Semana dorada y la cuenta atrás, arriba del panel de Horas del tesoro */
+.t-golden { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; border-radius: 9px; padding: 7px 12px; margin-bottom: 9px; background: var(--card-raised); font-size: 13px; color: var(--ink-2); }
+.t-golden.on { border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); }
+.t-golden .flag { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+.t-golden .left b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.t-golden .what { flex: 1 0 100%; color: var(--ink-3); font-size: 12.5px; }
+.t-golden.over { color: var(--ink-3); }
 .t-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
 .t-card { background: var(--card); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; position: relative; }
 .t-card .picture { aspect-ratio: 16 / 6.5; background: var(--card-raised); display: grid; place-items: center; position: relative; overflow: hidden; }
@@ -794,6 +822,7 @@ main.live { padding: 0 24px 14px; }
 .t-settings table input { width: 76px; }
 .t-settings table input[type="datetime-local"] { width: 190px; }
 .t-settings th, .t-settings td { text-align: left; padding: 5px 8px 5px 0; white-space: normal; cursor: default; font-size: 13px; }
+.t-settings tr.wide td small { display: block; color: var(--gold); font-size: 11px; font-weight: 600; }
 .t-note { color: var(--ink-3); font-size: 13px; margin-top: 12px; max-width: 100ch; }
 details.t-note > summary { cursor: pointer; color: var(--ink-2); width: fit-content; }
 details.t-note > summary:hover { color: var(--ink); }
@@ -1224,6 +1253,7 @@ const ARR_I18N = [
     ["la temporada", "this season", "de la saison"],
     ["{0} de probabilidad acumulada", "{0} cumulative chance", "{0} de probabilité cumulée"],
     ["La mitad de las veces toca antes de {0} cofres{1}", "Half the time it drops before {0} chests{1}", "Une fois sur deux, il tombe avant {0} coffres{1}"],
+    [". {0} de tus cofres cayeron en Horas del tesoro", ". {0} of your chests fell inside Treasure Hours", ". {0} de tes coffres sont tombés pendant des Heures du trésor"],
     ["Domingo", "Sunday", "Dimanche"],
     ["Lunes", "Monday", "Lundi"],
     ["Martes", "Tuesday", "Mardi"],
@@ -1251,6 +1281,26 @@ const ARR_I18N = [
     ["Hasta el {0} te quedan unos {1} cofres, y unos {2} antes de que termine esta semana.", "You have about {1} chests left until {0}, and about {2} before this week ends.", "Il te reste environ {1} coffres jusqu'au {0}, et environ {2} avant la fin de cette semaine."],
     ["Para llegar al 50 % en «{0}» harían falta unos {1} cofres al día.", "Reaching 50 % on “{0}” would take about {1} chests a day.", "Atteindre 50 % sur « {0} » demanderait environ {1} coffres par jour."],
     ["El de arriba del todo es el que más cerca acabaría.", "The one at the top is the one that would end up closest.", "Celui tout en haut est celui qui finirait le plus près."],
+    ["{0} casilla más, que acabaría más abajo", "{0} more square, which would end up lower down", "{0} case de plus, qui finirait plus bas"],
+    ["{0} casillas más, que acabarían más abajo", "{0} more squares, which would end up lower down", "{0} cases de plus, qui finiraient plus bas"],
+    // La Semana dorada y la cuenta atrás del final del evento
+    ["y termina", "and ends", "et se termine"],
+    ["Semana dorada", "Golden Week", "Semaine dorée"],
+    ["esta semana y la Semana dorada", "this week and Golden Week", "cette semaine et la Semaine dorée"],
+    ["· ×{0} en la Semana dorada", "· ×{0} during Golden Week", "· ×{0} pendant la Semaine dorée"],
+    ["Semana {0}", "Week {0}", "Semaine {0}"],
+    ["El evento termina en", "The event ends in", "L'événement se termine dans"],
+    ["Vuelven al bote los tesoros de todas las semanas, y cada atuendo dorado sale el doble de veces.", "Every week's treasures are back in the pot, and each golden outfit drops twice as often.", "Les trésors de toutes les semaines reviennent dans le pot, et chaque tenue dorée tombe deux fois plus souvent."],
+    ["El evento ya ha terminado.", "The event is over.", "L'événement est terminé."],
+    ["EL EVENTO ACABA EN", "THE EVENT ENDS IN", "L'ÉVÉNEMENT SE TERMINE DANS"],
+    ["Cuando termine, los tesoros de este evento dejan de salir", "When it ends, this event's treasures stop dropping", "Quand il se termine, les trésors de cet événement cessent de tomber"],
+    ["Lo que sigue en juego de otras semanas", "Still in play from other weeks", "Encore en jeu des autres semaines"],
+    ["Mientras dura la Semana dorada, los tesoros de las semanas anteriores vuelven al bote y tus cofres de estos días cuentan también para ellos. Lo que ya tienes se queda fuera del sorteo. El porcentaje es el de que ya te hubiera tocado.", "While Golden Week lasts, the earlier weeks' treasures are back in the pot and your chests of these days count towards them too. What you already have is left out of the draw. The percentage is the chance you should already have got it.", "Tant que dure la Semaine dorée, les trésors des semaines précédentes reviennent dans le pot et tes coffres de ces jours comptent aussi pour eux. Ce que tu as déjà reste hors du tirage. Le pourcentage est celui d'avoir déjà obtenu l'objet."],
+    ["de que ya te hubiera tocado", "chance you should already have got it", "de chances de l'avoir déjà obtenu"],
+    ["no te falta ningún tesoro del evento", "you are not missing any treasure of the event", "il ne te manque aucun trésor de l'événement"],
+    ["No te falta ningún tesoro del evento", "You are not missing any treasure of the event", "Il ne te manque aucun trésor de l'événement"],
+    ["La Semana dorada va en esta misma tabla porque hace lo mismo que una franja, solo que dura siete días: su ×2 en el atuendo dorado y las fechas en las que los tesoros de todas las semanas vuelven al bote. Si la quitas, los cofres de estos días vuelven a contar solo para su semana.", "Golden Week goes in this same table because it does what a window does, only for seven days: its ×2 on the golden outfit and the dates when every week's treasures are back in the pot. Take it out and the chests of these days count only towards their own week again.", "La Semaine dorée figure dans ce même tableau car elle fait la même chose qu'un créneau, mais sur sept jours : son ×2 sur la tenue dorée et les dates où les trésors de toutes les semaines reviennent dans le pot. Si tu l'enlèves, les coffres de ces jours ne comptent à nouveau que pour leur semaine."],
+    ["La Semana dorada, del 28 de noviembre al evento final del 5 de diciembre, cambia dos cosas: la probabilidad de cada atuendo dorado se dobla —uno de cada 781.250 cofres en vez de 1.562.500— y los tesoros de las cuatro semanas anteriores vuelven al bote, así que los cofres de estos días cuentan para todas las casillas que te falten y no solo para las de esta semana. El token y el resto de probabilidades no se mueven. Lo que ya tienes queda fuera del sorteo, que es por lo que cuanto menos te falta, antes sale lo que te falta.", "Golden Week, from 28 November to the finale on 5 December, changes two things: each golden outfit's chance doubles — one chest in 781,250 instead of 1,562,500 — and the four earlier weeks' treasures are back in the pot, so the chests of these days count towards every square you are missing and not only this week's. The token and the other odds do not move. What you already have is left out of the draw, which is why the less you are missing, the sooner what you are missing turns up.", "La Semaine dorée, du 28 novembre à l'événement final du 5 décembre, change deux choses : la probabilité de chaque tenue dorée double — un coffre sur 781 250 au lieu de 1 562 500 — et les trésors des quatre semaines précédentes reviennent dans le pot, donc les coffres de ces jours comptent pour toutes les cases qui te manquent et pas seulement pour celles de cette semaine. Le jeton et les autres probabilités ne bougent pas. Ce que tu as déjà reste hors du tirage, et c'est pourquoi moins il te manque de choses, plus vite arrive ce qui te manque."],
     ["Buscando los tesoros de esta semana…", "Looking for this week's treasures…", "Recherche des trésors de cette semaine…"],
     ["Esta semana todavía no ha empezado", "This week has not started yet", "Cette semaine n'a pas encore commencé"],
     ["{0} casilla sin tesoro", "{0} square with no treasure", "{0} case sans trésor"],
@@ -2120,6 +2170,36 @@ document.getElementById("elLang").replaceChildren(...Object.entries(OBJ_LANGS).m
 // ---------------------------------------------------------------------------
 const ARR_NEWS = [
     {
+        strVersion: "1.12.0",
+        strDate: "2026-11-29",
+        arrItems: [
+            {
+                strTag: "nuevo",
+                es: "La Semana dorada, que es la última y no se parece a ninguna. Desde el sábado 28 a las 15:00 vuelven al bote los tesoros de las cuatro semanas anteriores: la pantalla de carga que se te escapó en la semana 1 vuelve a poder caer, y los cofres que abras estos días cuentan para ella. La pestaña va entera detrás de eso. Las dos cifras de arriba dejan de mirar solo la semana en pantalla y cuentan todo lo que te falta del evento, la proyección proyecta hasta el final y no hasta el domingo, y debajo de los cartones hay una lista nueva, «Lo que sigue en juego de otras semanas», con cada casilla pendiente, su probabilidad de ahora y su botón para tacharla desde ahí. Además, cada atuendo dorado sale el doble: uno de cada 781.250 cofres en vez de 1.562.500. El token y el resto no se mueven.",
+                en: "Golden Week, which is the last one and is like no other. From Saturday the 28th at 2 PM UTC the four earlier weeks' treasures are back in the pot: the loading screen you missed in week 1 can drop again, and the chests you open these days count towards it. The whole tab follows that. The two figures at the top stop looking only at the week on screen and count everything you are missing in the event, the projection runs to the end and not to Sunday, and under the cards there is a new list, “Still in play from other weeks”, with every square you are missing, its odds as of now and its button to cross it off right there. On top of that, each golden outfit drops twice as often: one chest in 781,250 instead of 1,562,500. The token and the rest do not move.",
+                fr: "La Semaine dorée, la dernière et pas comme les autres. À partir du samedi 28 à 14:00 UTC, les trésors des quatre semaines précédentes reviennent dans le pot : l'écran de chargement que tu as raté en semaine 1 peut à nouveau tomber, et les coffres que tu ouvres ces jours-ci comptent pour lui. Tout l'onglet suit. Les deux chiffres du haut cessent de ne regarder que la semaine affichée et comptent tout ce qui te manque dans l'événement, la projection va jusqu'à la fin et non jusqu'à dimanche, et sous les cartes il y a une nouvelle liste, « Encore en jeu des autres semaines », avec chaque case manquante, sa probabilité actuelle et son bouton pour la cocher sur place. En plus, chaque tenue dorée tombe deux fois plus souvent : un coffre sur 781 250 au lieu de 1 562 500. Le jeton et le reste ne bougent pas."
+            },
+            {
+                strTag: "nuevo",
+                es: "Las dos últimas Horas del tesoro del evento: la del sábado 28 a las 20:00 y la de la madrugada del domingo a las 03:00. La de la tarde va con el atuendo dorado a ×15 —que es el ×7,5 de siempre sobre el ×2 de la Semana dorada—, el vehículo a ×10 y el token a ×1,5. La de la madrugada vuelve a ser la reforzada, con el token al doble: uno de cada 68.750 cofres. Los cofres que abriste dentro de cualquiera de las dos ya cuentan con su multiplicador.",
+                en: "The event's last two Treasure Hours: Saturday the 28th at 7 PM UTC and the small hours of Sunday at 2 AM UTC. The afternoon session runs with the golden outfit at ×15 — the usual ×7.5 on top of Golden Week's ×2 —, the vehicle at ×10 and the token at ×1.5. The night one is the boosted one again, with the token at double: one chest in 68,750. The chests you opened inside either of them already count with its multiplier.",
+                fr: "Les deux dernières Heures du trésor de l'événement : celle du samedi 28 à 19:00 UTC et celle de la nuit de dimanche à 02:00 UTC. La session de l'après-midi tourne avec la tenue dorée à ×15 — le ×7,5 habituel par-dessus le ×2 de la Semaine dorée —, le véhicule à ×10 et le jeton à ×1,5. Celle de la nuit est à nouveau la renforcée, avec le jeton au double : un coffre sur 68 750. Les coffres ouverts dans l'une ou l'autre comptent déjà avec son multiplicateur."
+            },
+            {
+                strTag: "nuevo",
+                es: "Una cuenta atrás hasta el final del evento, que es el 5 de diciembre. Corre en la cabecera de las Horas del tesoro y, durante la última semana, también como distintivo en En vivo, donde sale ya mientras juegas y no solo al terminar la partida. Cuando el evento cierre, estos tesoros dejan de salir y la cuenta atrás se va sola.",
+                en: "A countdown to the end of the event, which is 5 December. It runs at the head of the Treasure Hours panel and, during the last week, as a badge in Live too, where it shows while you are playing and not only once the match is over. When the event closes, these treasures stop dropping and the countdown goes away on its own.",
+                fr: "Un compte à rebours jusqu'à la fin de l'événement, le 5 décembre. Il tourne en tête du panneau des Heures du trésor et, pendant la dernière semaine, aussi comme badge dans En direct, où il s'affiche pendant que tu joues et pas seulement une fois la partie finie. Quand l'événement ferme, ces trésors cessent de tomber et le compte à rebours disparaît tout seul."
+            },
+            {
+                strTag: "nuevo",
+                es: "Los cinco tesoros de la semana 5, ya con su nombre y su icono: el Capitán X de oro macizo, la Carne asada de oro macizo, el G-Wagon con la calcomanía «Club de la llama dorada: elegante», la pista «I Follow Rivers (The Magician Remix)» y la pantalla de carga «Jones y los Sombrero de paja». Entraron en el juego el 28 a las 14:30, un día entero antes de que la semana abriera, porque la Semana dorada se adelanta al cambio de semana.",
+                en: "Week 5's five treasures, with their names and icons: Solid Gold Captain X, the Solid Gold roast meat back bling, the G-Wagon with the “Golden Llama Crew: Sleek” decal, the jam track “I Follow Rivers (The Magician Remix)” and the loading screen “Jones and the Straw Hats”. They went into the game on the 28th at 1:30 PM UTC, a whole day before the week opened, because Golden Week starts ahead of the weekly reset.",
+                fr: "Les cinq trésors de la semaine 5, avec leur nom et leur icône : le Capitaine X en or massif, la viande grillée en or massif, le G-Wagon avec la décalcomanie « Club du lama doré : élégant », la piste « I Follow Rivers (The Magician Remix) » et l'écran de chargement « Jones et les Chapeaux de paille ». Ils sont entrés dans le jeu le 28 à 13:30 UTC, un jour entier avant l'ouverture de la semaine, car la Semaine dorée commence avant le changement de semaine."
+            }
+        ]
+    },
+    {
         strVersion: "1.11.1",
         strDate: "2026-11-22",
         arrItems: [
@@ -2161,9 +2241,9 @@ const ARR_NEWS = [
         arrItems: [
             {
                 strTag: "nuevo",
-                es: "Las dos Horas del tesoro de este fin de semana ya están puestas: la del sábado por la tarde y la de la madrugada del domingo. La de la madrugada recupera el doble en el acceso a la Tienda pirata —uno de cada 68.750 cofres en vez de uno de cada 137.500—, que la semana pasada no tuvo, y con él el atuendo dorado a ×10. Los cofres que abras dentro de cualquiera de las dos franjas cuentan ya con su multiplicador. Del 28 de noviembre no hay nada apuntado porque Epic aún no lo ha anunciado: la prensa lo da por hecho, pero aquí solo entran horas prometidas.",
-                en: "This weekend’s two Treasure Hours are in: Saturday afternoon’s and the one in the small hours of Sunday. The night one brings back the double on the Pirate Shop access — one chest in 68,750 instead of one in 137,500 — which last week did not have, and with it the gold outfit at ×10. Chests you open inside either window already count with its multiplier. Nothing is written down for 28 November because Epic has not announced it yet: the press takes it for granted, but only promised hours go in here.",
-                fr: "Les deux Heures du trésor de ce week-end sont en place : celle du samedi après-midi et celle de la nuit de dimanche. Celle de la nuit retrouve le double sur l’accès à la Boutique pirate — un coffre sur 68 750 au lieu d’un sur 137 500 —, que la semaine dernière n’avait pas, et avec lui la tenue dorée à ×10. Les coffres que tu ouvres dans l’un des deux créneaux comptent déjà avec son multiplicateur. Rien n’est noté pour le 28 novembre car Epic ne l’a pas encore annoncé : la presse le tient pour acquis, mais ici n’entrent que les heures promises."
+                es: "Las dos Horas del tesoro de este fin de semana ya están puestas: la del sábado por la tarde y la de la madrugada del domingo. La de la madrugada recupera el doble en el acceso a la Tienda pirata —uno de cada 68.750 cofres en vez de uno de cada 137.500—, que la semana pasada no tuvo, y con él el atuendo dorado a ×10. Los cofres que abras dentro de cualquiera de las dos franjas cuentan ya con su multiplicador. Del 28 de noviembre no había nada apuntado todavía porque Epic aún no lo había anunciado: la prensa lo daba por hecho, pero aquí solo entran horas prometidas.",
+                en: "This weekend’s two Treasure Hours are in: Saturday afternoon’s and the one in the small hours of Sunday. The night one brings back the double on the Pirate Shop access — one chest in 68,750 instead of one in 137,500 — which last week did not have, and with it the gold outfit at ×10. Chests you open inside either window already count with its multiplier. Nothing was written down for 28 November yet because Epic had not announced it: the press took it for granted, but only promised hours go in here.",
+                fr: "Les deux Heures du trésor de ce week-end sont en place : celle du samedi après-midi et celle de la nuit de dimanche. Celle de la nuit retrouve le double sur l’accès à la Boutique pirate — un coffre sur 68 750 au lieu d’un sur 137 500 —, que la semaine dernière n’avait pas, et avec lui la tenue dorée à ×10. Les coffres que tu ouvres dans l’un des deux créneaux comptent déjà avec son multiplicateur. Rien n’était encore noté pour le 28 novembre car Epic ne l’avait pas annoncé : la presse le tenait pour acquis, mais ici n’entrent que les heures promises."
             }
         ]
     },
@@ -4058,7 +4138,7 @@ const renderTable = (elBody, { arrMatches, objSelected }) => {
 // Everything here can be edited from the tab, so a new season only needs new numbers.
 // Bumped when this file brings data an older copy cannot have: on loading, normalizeTreasure
 // folds in what is new (today's Treasure Hours) without touching what the player edited.
-const INT_TREASURE_VERSION = 9;
+const INT_TREASURE_VERSION = 10;
 
 const defaultTreasure = () => ({
     intVersion: INT_TREASURE_VERSION,
@@ -4106,7 +4186,29 @@ const defaultTreasure = () => ({
         // The gold outfit goes with it, 1 in 156,250 against the 1 in 1,562,500 of any other
         // day, so x10 — the same pair of figures the night of 8 Nov ran with.
         { strStart: "2026-11-21T19:00:00Z", strEnd: "2026-11-21T21:00:00Z", objMultipliers: { token: 1.5, gold: 7.5, vehicle: 10 } },
-        { strStart: "2026-11-22T02:00:00Z", strEnd: "2026-11-22T04:00:00Z", objMultipliers: { token: 2, gold: 10 } }
+        { strStart: "2026-11-22T02:00:00Z", strEnd: "2026-11-22T04:00:00Z", objMultipliers: { token: 2, gold: 10 } },
+        // La Semana dorada, que no es una Hora del tesoro aunque viva en la misma lista: una
+        // franja de siete días, del sábado 28 a las 14:00 UTC hasta el evento final del 5 de
+        // diciembre. Entra aquí porque hace lo mismo que una franja —multiplicar— y así los
+        // cofres de la última semana se calculan solos; bGolden es lo que la aparta de la lista
+        // de horas, del distintivo de En vivo y de la cuenta de minutos.
+        //
+        // Dos cosas cambian en ella. La probabilidad base de cada atuendo dorado se dobla, uno
+        // de cada 781.250 cofres en vez de 1.562.500, que es el ×2 de aquí abajo; el token no
+        // se mueve y el resto tampoco. Y vuelven al bote los tesoros de las cuatro semanas
+        // anteriores, lo que no es un multiplicador y se lleva en getRewardSpans.
+        { strStart: "2026-11-28T14:00:00Z", strEnd: "2026-12-06T00:00:00Z", bGolden: true, objMultipliers: { gold: 2 } },
+        // 28 Nov, las últimas Horas del tesoro del evento, ya dentro de la Semana dorada. Los
+        // multiplicadores de aquí se cuentan siempre contra la probabilidad original, no contra
+        // la ya doblada: el ×15 de la tarde es el ×7,5 de siempre sobre el ×2 de la semana, que
+        // es justo como lo cuenta la prensa — uno de cada 104.167 cofres (Vice, 28 nov 2026).
+        { strStart: "2026-11-28T19:00:00Z", strEnd: "2026-11-28T21:00:00Z", objMultipliers: { token: 1.5, gold: 15, vehicle: 10 } },
+        // La de la madrugada vuelve a ser la reforzada: el token al doble, uno de cada 68.750 en
+        // vez de 137.500, y eso sí lo dan varias fuentes a la vez. El ×20 del atuendo no lo dice
+        // nadie con esas palabras: sale del ×10 que la prensa da a las sesiones reforzadas por
+        // el ×2 de la Semana dorada, y es el mismo par de cifras con el que corrieron las noches
+        // del 8 y el 22. Queda dicho que es deducido; de las dos, la que importa es la del token.
+        { strStart: "2026-11-29T02:00:00Z", strEnd: "2026-11-29T04:00:00Z", objMultipliers: { token: 2, gold: 20 } }
     ]
 });
 
@@ -4162,6 +4264,19 @@ const OBJ_WEEK_ITEMS = {
     "2026-11-22T14|pickaxe": { strName: "Ola letal y rompemareas de oro macizo", strImage: `${STR_ICON}/br/backpack_juniperburlapgold/icon.png` },
     "2026-11-22T14|jam": { strName: "Wellerman", strImage: "https://cdn.fortnite-api.com/tracks/c572cf547b41f621.jpg" },
     "2026-11-22T14|loading": { strName: "Vendaje de Óscar", strImage: `${STR_ICON}/br/loadingscreen_delilahthw4/icon.png` },
+    // Semana 5 — Capitán X, la de la Semana dorada. Los cinco entraron en el catálogo el 28 de
+    // noviembre a las 13:30:13 UTC, un día entero antes de que la semana abriera: es la media
+    // hora de siempre más las veinticuatro horas que la Semana dorada se adelanta al cambio de
+    // semana. El atuendo es Character_JuniperBurlapGold, el nombre en clave de la mochila de la
+    // semana 4 con «Gold» detrás, que es exactamente el tropiezo que la versión pasada dejó
+    // previsto. El vehículo vuelve a ser el G-Wagon de la semana 1 con otra calcomanía, así que
+    // la foto es la misma que la suya: CarSkin_SandToteTreasureHunt02 devuelve una imagen en
+    // blanco, como todas las calcomanías doradas de este evento.
+    "2026-11-29T14|gold": { strName: "Capitán X de oro macizo", strImage: `${STR_ICON}/br/character_juniperburlapgold/icon.png` },
+    "2026-11-29T14|vehicle": { strName: "Club de la llama dorada: elegante (Mercedes-AMG G 63)", strImage: `${STR_ICON}/cars/carbody_sandtote/large.png` },
+    "2026-11-29T14|pickaxe": { strName: "Carne asada de oro macizo", strImage: `${STR_ICON}/br/backpack_mythcheesereward/icon.png` },
+    "2026-11-29T14|jam": { strName: "I Follow Rivers (The Magician Remix)", strImage: "https://cdn.fortnite-api.com/tracks/beb5fa402ea43242.jpg" },
+    "2026-11-29T14|loading": { strName: "Jones y los Sombrero de paja", strImage: `${STR_ICON}/br/loadingscreen_delilahthw5/icon.png` },
     // El token no cambia de semana: la temporada entera reparte los dos
     "season|token": { strName: "Acceso a la Tienda pirata (2026 y 2027)" }
 };
@@ -4255,6 +4370,14 @@ const normalizeTreasure = (objSaved) => {
         for (const [strKey, objOfficial] of Object.entries(OBJ_WEEK_ITEMS)) {
             if (objOfficial.strImage && strKey.startsWith("2026-11-22T14|")) delete objOut.objItems[strKey];
         }
+    }
+    // Las dos últimas Horas del tesoro y la Semana dorada. Las tres se añaden por hora de
+    // comienzo y solo una vez, como todas las anteriores: una franja borrada a propósito no
+    // vuelve en cada arranque, y lo que ya estuviera apuntado a esas horas se queda tal cual.
+    if (intSaved < 10) {
+        const setStarts = new Set(objOut.arrWindows.map((objWindow) => objWindow.strStart));
+        for (const objWindow of objDefault.arrWindows) if (!setStarts.has(objWindow.strStart)) objOut.arrWindows.push(objWindow);
+        objOut.arrWindows.sort((objLeft, objRight) => String(objLeft.strStart).localeCompare(String(objRight.strStart)));
     }
     if (intSaved < INT_TREASURE_VERSION) objOut.intVersion = INT_TREASURE_VERSION;
     return objOut;
@@ -4438,18 +4561,87 @@ const getWeekAt = (dtMoment) => {
         ?? makeWeek(getWeekStart(dtMoment), getSeasonBounds(), -1, arrWeeks.length);
 };
 
-// Treasures still to get in a week: not crossed out, and never the repeatable ones (Gizmos)
 // The squares the tab shows. A hidden one keeps its data and its tally; it just stays out of sight.
 const getShownRewards = () => objApp.objTreasure.arrRewards.filter((objReward) => !objReward.bHidden);
 
-const getMissingRewards = (objWeek) => getShownRewards().filter((objReward) => !objReward.bRepeatable && !objApp.objTreasure.objWon[getScopeKey(objReward, objWeek)]);
-
 const getScopeKey = (objReward, objWeek) => `${objReward.bWeekly ? objWeek.strKey : "season"}|${objReward.strId}`;
 
-// Chance per chest at a given moment, with any Treasure Hours multiplier applied
-const chanceAt = (objReward, dblMoment) => {
+// Cada casilla sin tachar que todavía se puede conseguir, con la semana de la que es. Fuera de
+// la Semana dorada son las de la semana que estás mirando y nada más. Dentro son las de todas:
+// los tesoros de las cuatro semanas anteriores vuelven al bote, y una cifra que contara solo la
+// semana en pantalla diría que te faltan dos cuando te faltan once.
+const getOpenEntries = (objWeek, dblMoment = Date.now()) => {
+    const arrWeeks = isGoldenAt(dblMoment) ? getEventWeeks() : [objWeek];
+    const arrOut = [];
+    for (const objReward of getShownRewards()) {
+        if (objReward.bRepeatable) continue;                    // una casilla que repite no se tacha
+        for (const objOne of (objReward.bWeekly ? arrWeeks : [objWeek])) {
+            if (!objApp.objTreasure.objWon[getScopeKey(objReward, objOne)]) arrOut.push({ objReward, objWeek: objOne });
+        }
+    }
+    return arrOut;
+};
+
+// La Semana dorada, si está apuntada: la franja ancha del final del evento, en la que vuelven al
+// bote los tesoros de todas las semanas. Se lee de la misma lista que las Horas del tesoro y se
+// reconoce por bGolden, no por sus fechas, para que siga valiendo si Epic la mueve o si la
+// editas a mano. Devuelve null cuando no hay ninguna, que es lo normal fuera de este evento.
+const getGoldenWindow = () => {
+    for (const objWindow of (objApp.objTreasure?.arrWindows ?? [])) {
+        if (!objWindow.bGolden) continue;
+        const dblFrom = new Date(objWindow.strStart).getTime();
+        const dblTo = new Date(objWindow.strEnd).getTime();
+        if (Number.isFinite(dblFrom) && Number.isFinite(dblTo) && dblTo > dblFrom) return { objWindow, dblFrom, dblTo };
+    }
+    return null;
+};
+
+// Si corría en un momento dado. Lo preguntan la cabecera, la proyección y las dos cifras de
+// arriba, porque mientras dura la pregunta deja de ser «esta semana» y pasa a ser «lo que queda
+// de evento». Con el momento por delante y no siempre «ahora», que una partida de hace tres
+// semanas no se jugó con los tesoros de todas las semanas en el bote.
+const isGoldenAt = (dblMoment) => {
+    const objGolden = getGoldenWindow();
+    return !!objGolden && dblMoment >= objGolden.dblFrom && dblMoment < objGolden.dblTo;
+};
+const isGoldenNow = () => isGoldenAt(Date.now());
+
+// Trozos de tiempo pegados en uno, sin solaparse. La Semana dorada se come el final de la semana
+// 4 y toda la 5, así que sin esto un cofre de esas horas se contaría dos veces.
+const mergeSpans = (arrSpans) => {
+    const arrSorted = arrSpans.filter(([dblFrom, dblTo]) => dblTo > dblFrom).sort((arrLeft, arrRight) => arrLeft[0] - arrRight[0]);
+    const arrOut = [];
+    for (const arrSpan of arrSorted) {
+        const arrLast = arrOut[arrOut.length - 1];
+        if (arrLast && arrSpan[0] <= arrLast[1]) arrLast[1] = Math.max(arrLast[1], arrSpan[1]);
+        else arrOut.push([...arrSpan]);
+    }
+    return arrOut;
+};
+
+// Cuándo se podía ganar una casilla. Era una pregunta de una línea —su semana, o la temporada
+// entera para el token— hasta que llegó la Semana dorada: desde que abre, los tesoros de todas
+// las semanas vuelven al bote, así que los cofres de estos días cuentan también para la casilla
+// de la semana 1 que se quedó vacía. De ahí que sean varios trozos y no uno.
+const getRewardSpans = (objReward, objWeek) => {
+    const objBounds = getSeasonBounds();
+    if (!objReward.bWeekly) return [[objBounds.dblFrom, objBounds.dblTo]];
+    const arrSpans = [[objWeek.dtStart.getTime(), objWeek.dtEnd.getTime()]];
+    const objGolden = getGoldenWindow();
+    if (objGolden) arrSpans.push([Math.max(objGolden.dblFrom, objBounds.dblFrom), Math.min(objGolden.dblTo, objBounds.dblTo)]);
+    return mergeSpans(arrSpans);
+};
+
+const isInSpans = (arrSpans, dblMoment) => arrSpans.some(([dblFrom, dblTo]) => dblMoment >= dblFrom && dblMoment < dblTo);
+
+// Chance per chest at a given moment, with any Treasure Hours multiplier applied.
+// Con bHoursOnly se deja fuera la Semana dorada: lo pide la línea que cuenta cuántos de tus
+// cofres cayeron en una Hora del tesoro, que dejaría de ser verdad si contara también los siete
+// días de la semana entera.
+const chanceAt = (objReward, dblMoment, bHoursOnly = false) => {
     let dblMultiplier = 1;
     for (const objWindow of objApp.objTreasure.arrWindows) {
+        if (bHoursOnly && objWindow.bGolden) continue;
         if (dblMoment >= new Date(objWindow.strStart).getTime() && dblMoment < new Date(objWindow.strEnd).getTime()) {
             dblMultiplier = Math.max(dblMultiplier, Number(objWindow.objMultipliers?.[objReward.strId]) || 1);
         }
@@ -4460,10 +4652,8 @@ const chanceAt = (objReward, dblMoment) => {
 // Odds of a reward over the chests in its scope: this week for weekly rewards, the season for the rest
 const getRewardOdds = (objReward, objWeek, objTally) => {
     const objTreasure = objApp.objTreasure;
-    const objBounds = getSeasonBounds();
-    const dblFrom = objReward.bWeekly ? objWeek.dtStart.getTime() : objBounds.dblFrom;
-    const dblTo = objReward.bWeekly ? objWeek.dtEnd.getTime() : objBounds.dblTo;
-    const arrInScope = objTally.arrMoments.filter((dblMoment) => dblMoment >= dblFrom && dblMoment < dblTo);
+    const arrSpans = getRewardSpans(objReward, objWeek);
+    const arrInScope = objTally.arrMoments.filter((dblMoment) => isInSpans(arrSpans, dblMoment));
     const intExtra = Math.max(0, Number(objReward.bWeekly ? objTreasure.objExtraWeek[objWeek.strKey] : objTreasure.intExtraSeason) || 0);
     const dblBase = 1 / objReward.dblOneIn;
 
@@ -4472,15 +4662,15 @@ const getRewardOdds = (objReward, objWeek, objTally) => {
     let intBoosted = 0;
     for (const dblMoment of arrInScope) {
         const dblChance = chanceAt(objReward, dblMoment);
-        if (dblChance > dblBase * 1.0001) intBoosted++;
+        if (chanceAt(objReward, dblMoment, true) > dblBase * 1.0001) intBoosted++;
         dblNone *= 1 - dblChance;
         dblExpected += dblChance;
     }
     return {
         intChests: arrInScope.length + intExtra,
         // How much of that denominator nobody counted, and over how many squad slots
-        intEstimated: countBetween(objTally.arrEstimated, dblFrom, dblTo),
-        intGaps: countBetween(objTally.arrGaps, dblFrom, dblTo),
+        intEstimated: objTally.arrEstimated.filter((dblMoment) => isInSpans(arrSpans, dblMoment)).length,
+        intGaps: objTally.arrGaps.filter((dblMoment) => isInSpans(arrSpans, dblMoment)).length,
         intBoosted,
         dblPerChest: dblBase,
         dblAtLeastOne: 1 - dblNone,
@@ -4508,7 +4698,11 @@ const getSeasonSummary = (objTally) => {
         for (const objWeek of (objReward.bWeekly ? arrWeeks : [arrWeeks[0]])) {
             intTotal++;
             if (objApp.objTreasure.objWon[getScopeKey(objReward, objWeek)]) intWon++;
-            if (objWeek.dtStart.getTime() <= dblNow) {
+            // Una semana que todavía no ha abierto no suma nada. Lo que la abre ya no es solo su
+            // fecha: la Semana dorada adelantó los tesoros de la 5 un día entero, y desde ella
+            // los de las anteriores vuelven a estar en juego, así que lo que cuenta es si alguno
+            // de los trozos en los que esa casilla se podía ganar ha empezado ya.
+            if (getRewardSpans(objReward, objWeek).some(([dblFrom]) => dblFrom <= dblNow)) {
                 dblExpected += getRewardOdds(objReward, objWeek, objTally).dblAtLeastOne;
             }
         }
@@ -4978,6 +5172,22 @@ const fmtTimeOfDay = (dtMoment) => dtMoment.toLocaleTimeString(STR_LOCALE, { hou
 const fmtWeekDay = (dtMoment) => dtMoment.toLocaleDateString(STR_LOCALE, { weekday: "short", day: "numeric", month: "short" });
 const fmtUtcTime = (dtMoment) => `${String(dtMoment.getUTCHours()).padStart(2, "0")}:${String(dtMoment.getUTCMinutes()).padStart(2, "0")}`;
 
+// La cuenta atrás larga, la que mira al final del evento: días y horas, y horas y minutos el
+// último día. Las palabras las pone Intl en el idioma del lector —«6 días y 21 horas», «6 days
+// and 21 hours», «6 jours et 21 heures»—, así que allí donde salga va con data-notr: ya viene
+// traducida y el traductor no tiene nada que buscar.
+const fmtUnit = (intValue, strUnit) => new Intl.NumberFormat(STR_LOCALE, { style: "unit", unit: strUnit, unitDisplay: "long" }).format(intValue);
+const fmtCountdown = (dblMs) => {
+    const intMinutes = Math.max(0, Math.floor(dblMs / 60000));
+    const intDays = Math.floor(intMinutes / 1440);
+    const intHours = Math.floor((intMinutes % 1440) / 60);
+    const arrParts = intDays ? [fmtUnit(intDays, "day"), fmtUnit(intHours, "hour")]
+        : intMinutes >= 60 ? [fmtUnit(intHours, "hour"), fmtUnit(intMinutes % 60, "minute")]
+        : [fmtUnit(intMinutes, "minute")];
+    try { return new Intl.ListFormat(STR_LOCALE, { style: "long", type: "conjunction" }).format(arrParts); }
+    catch (objError) { return arrParts.join(" "); }
+};
+
 // "2 h 14 min", "14 min", "45 s": the closer it gets, the finer
 const fmtLeft = (dblMs) => {
     const intSeconds = Math.max(0, Math.round(dblMs / 1000));
@@ -4991,7 +5201,11 @@ const renderTreasureHours = () => {
     const dblNow = Date.now();
     const objBounds = getSeasonBounds();
 
+    // La Semana dorada se queda fuera de la lista: comparte sitio con las franjas porque hace lo
+    // mismo que ellas, pero dura siete días y entre horas de dos en dos no diría más que ruido.
+    // Tiene su propio cartel aquí arriba.
     const arrAll = objTreasure.arrWindows
+        .filter((objWindow) => !objWindow.bGolden)
         .map((objWindow) => ({ objWindow, dblStart: new Date(objWindow.strStart).getTime(), dblEnd: new Date(objWindow.strEnd).getTime() }))
         .filter((objRow) => Number.isFinite(objRow.dblStart) && Number.isFinite(objRow.dblEnd) && objRow.dblEnd > objRow.dblStart && objRow.dblEnd > objBounds.dblFrom)
         .sort((objLeft, objRight) => objLeft.dblStart - objRight.dblStart);
@@ -5024,6 +5238,21 @@ const renderTreasureHours = () => {
         ]);
     });
 
+    // El cartel de arriba: cuánto le queda al evento, que es la pregunta de estos días, y qué
+    // cambia mientras dura la Semana dorada. Vive aquí porque este panel se redibuja cada
+    // segundo y la cuenta atrás tiene que correr; el resto de la pestaña no puede redibujarse.
+    const bOver = dblNow >= objBounds.dblTo;
+    const elBanner = bOver
+        ? el("div", { class: "t-golden over", text: "El evento ya ha terminado." })
+        : el("div", { class: `t-golden${isGoldenNow() ? " on" : ""}` }, [
+            isGoldenNow() ? el("span", { class: "flag", text: "Semana dorada" }) : null,
+            el("span", { class: "left" }, [
+                "El evento termina en ",
+                el("b", { "data-notr": true, text: fmtCountdown(objBounds.dblTo - dblNow) })
+            ]),
+            isGoldenNow() ? el("span", { class: "what", text: "Vuelven al bote los tesoros de todas las semanas, y cada atuendo dorado sale el doble de veces." }) : null
+        ].filter(Boolean));
+
     return el("section", { class: "t-hours", id: "elTreasureHours" }, [
         el("header", {}, [
             el("h2", { text: "Horas del tesoro" }),
@@ -5033,6 +5262,7 @@ const renderTreasureHours = () => {
                 ", así que las horas de abajo ya son las tuyas."
             ])
         ]),
+        elBanner,
         arrRows.length ? el("ul", {}, arrRows) : el("p", { class: "empty", text: "Aún no hay Horas del tesoro apuntadas. Se añaden en «Editar tesoros»." })
     ]);
 };
@@ -5055,7 +5285,13 @@ const renderTreasureCard = (objReward, objWeek, objTally) => {
     const intCount = objReward.bRepeatable ? (Number(varWon) || 0) : 0;
     const bWon = objReward.bRepeatable ? false : !!varWon;
     const objOdds = getRewardOdds(objReward, objWeek, objTally);
-    const strScope = objReward.bWeekly ? "esta semana" : "la temporada";
+    // Durante la Semana dorada, los cofres que cuentan para una casilla semanal ya no son los de
+    // su semana: son los suyos más los de la semana dorada, y decir «de esta semana» a secas
+    // sería dar por de esta semana un montón de cofres que no lo son.
+    const bGolden = isGoldenNow();
+    const strScope = objReward.bWeekly ? (bGolden ? "esta semana y la Semana dorada" : "esta semana") : "la temporada";
+    // Lo que la Semana dorada le hace a esta casilla, dicho donde está la probabilidad por cofre
+    const dblGoldenMult = bGolden ? Number(getGoldenWindow()?.objWindow?.objMultipliers?.[objReward.strId]) || 1 : 1;
     // A count that is part estimate wears a tilde and carries its make-up in the tooltip
     const strMade = sayEstimated(objOdds.intChests, objOdds.intEstimated, objOdds.intGaps);
     // What it costs on average: one chest in dblOneIn, so dblOneIn chests is the ordinary price
@@ -5133,7 +5369,10 @@ const renderTreasureCard = (objReward, objWeek, objTally) => {
         el("div", { class: "info" }, [
             el("div", { class: "kind", text: objReward.strName }),
             objItem.strName ? el("div", { class: "item", "data-notr": true, text: objItem.strName }) : null,
-            el("div", { class: "odds" }, ["Por cofre: ", el("b", { text: fmtPercent(objOdds.dblPerChest) }), ` (1 entre ${fmtWhole(objReward.dblOneIn)})`]),
+            el("div", { class: "odds" }, [
+                "Por cofre: ", el("b", { text: fmtPercent(objOdds.dblPerChest) }), ` (1 entre ${fmtWhole(objReward.dblOneIn)})`,
+                dblGoldenMult > 1 ? el("span", { class: "gold", text: ` · ×${fmtNumber(dblGoldenMult)} en la Semana dorada` }) : null
+            ]),
             el("div", { class: "chance" }, [
                 el("div", { class: "figure", text: fmtPercent(objOdds.dblAtLeastOne) }),
                 el("span", { title: strMade, text: `de que ya te haya tocado con tus ${strMade ? "~" : ""}${fmtWhole(objOdds.intChests)} cofres de ${strScope}` })
@@ -5184,10 +5423,14 @@ const renderTreasureSettings = (objWeek) => {
             el("b", { "data-notr": true, text: ` (${strZoneLabel(new Date())})` }),
             ", y se guardan en UTC para que cuadren en cualquier país."
         ]),
+        el("p", { text: "La Semana dorada va en esta misma tabla porque hace lo mismo que una franja, solo que dura siete días: su ×2 en el atuendo dorado y las fechas en las que los tesoros de todas las semanas vuelven al bote. Si la quitas, los cofres de estos días vuelven a contar solo para su semana." }),
         el("table", {}, [
             el("thead", {}, el("tr", {}, [el("th", { text: "Empieza" }), el("th", { text: "Termina" }), ...getShownRewards().map((objReward) => el("th", { text: objReward.strName })), el("th")])),
-            el("tbody", {}, objTreasure.arrWindows.map((objWindow, intIndex) => el("tr", {}, [
-                el("td", {}, el("input", { type: "datetime-local", value: toLocalInput(objWindow.strStart), "aria-label": "Empieza", onchange: (objEvent) => { if (objEvent.target.value) changeTreasure((objData) => { objData.arrWindows[intIndex].strStart = fromLocalInput(objEvent.target.value); }); } })),
+            el("tbody", {}, objTreasure.arrWindows.map((objWindow, intIndex) => el("tr", { class: objWindow.bGolden ? "wide" : null }, [
+                el("td", {}, [
+                    objWindow.bGolden ? el("small", { text: "Semana dorada" }) : null,
+                    el("input", { type: "datetime-local", value: toLocalInput(objWindow.strStart), "aria-label": "Empieza", onchange: (objEvent) => { if (objEvent.target.value) changeTreasure((objData) => { objData.arrWindows[intIndex].strStart = fromLocalInput(objEvent.target.value); }); } })
+                ]),
                 el("td", {}, el("input", { type: "datetime-local", value: toLocalInput(objWindow.strEnd), "aria-label": "Termina", onchange: (objEvent) => { if (objEvent.target.value) changeTreasure((objData) => { objData.arrWindows[intIndex].strEnd = fromLocalInput(objEvent.target.value); }); } })),
                 ...getShownRewards().map((objReward) => el("td", {}, el("input", {
                     type: "number", min: 1, step: 0.5, value: objWindow.objMultipliers?.[objReward.strId] ?? 1, "aria-label": `Multiplicador de ${objReward.strName}`,
@@ -5241,18 +5484,29 @@ const renderTreasureFound = (objWeek) => {
 // event, because that is when each of them stops being winnable. Treasure Hours are left out:
 // the ones still to come have not been announced, and counting hours nobody has promised would
 // be inventing the best part of the answer.
-const renderTreasurePace = (objPace, objWeek, arrMissing, objTally) => {
-    if (objPace.bOver || !arrMissing.length) return null;
+const renderTreasurePace = (objPace, objWeek, arrOpen, objTally) => {
+    if (objPace.bOver || !arrOpen.length) return null;
     if (objPace.intSoFar < 25 || objPace.dblPerDay <= 0) return null;    // too little behind it to project anything
 
     const { dblTo } = getSeasonBounds();
+    const bGolden = isGoldenNow();
     const dblWeekDays = Math.max(0, (Math.min(objWeek.dtEnd.getTime(), dblTo) - Date.now()) / 86400000);
 
-    const arrRows = arrMissing.map((objReward) => {
-        const dblNow = getRewardOdds(objReward, objWeek, objTally).dblAtLeastOne;
-        const intMore = objReward.bWeekly ? objPace.intWeekLeft : objPace.intLeft;
-        return { objReward, dblNow, intMore, dblThen: chanceAfter(dblNow, objReward, intMore), dblDays: objReward.bWeekly ? dblWeekDays : objPace.dblDaysLeft };
+    // Una casilla semanal se proyectaba al final de su semana porque ahí dejaba de ser ganable.
+    // Durante la Semana dorada ya no: sigue en juego hasta que el evento cierre, así que lo que
+    // le queda por delante es lo mismo que al token.
+    const arrAll = arrOpen.map(({ objReward, objWeek: objOne }) => {
+        const bToWeekEnd = objReward.bWeekly && !bGolden;
+        const dblNow = getRewardOdds(objReward, objOne, objTally).dblAtLeastOne;
+        const intMore = bToWeekEnd ? objPace.intWeekLeft : objPace.intLeft;
+        return { objReward, objWeek: objOne, dblNow, intMore, dblThen: chanceAfter(dblNow, objReward, intMore), dblDays: bToWeekEnd ? dblWeekDays : objPace.dblDaysLeft };
     }).sort((objLeft, objRight) => objRight.dblThen - objLeft.dblThen);
+
+    // Con todas las semanas abiertas son veintitantas filas, y de la novena para abajo todas
+    // dicen lo mismo. Se quedan las que tienen algo que decir y el resto se cuenta en una línea.
+    const INT_PACE_ROWS = 8;
+    const arrRows = arrAll.slice(0, INT_PACE_ROWS);
+    const intRest = arrAll.length - arrRows.length;
 
     // The one worth chasing is the one that would end up closest, and the only useful thing to
     // say about it is the price of a coin flip: how many chests a day would make it even odds.
@@ -5265,16 +5519,65 @@ const renderTreasurePace = (objPace, objWeek, arrMissing, objTally) => {
         el("h2", { text: `A tu ritmo de ${fmtNumber(objPace.dblPerDay)} cofres al día` }),
         el("p", { class: "hint", text: `Hasta el ${fmtDay(new Date(dblTo - 1))} te quedan unos ${fmtWhole(objPace.intLeft)} cofres, y unos ${fmtWhole(objPace.intWeekLeft)} antes de que termine esta semana.` }),
         el("div", { class: "rows" }, arrRows.map((objRow) => el("div", { class: "row" }, [
-            el("span", { class: "who", text: objRow.objReward.strName }),
+            el("span", { class: "who" }, [
+                objRow.objReward.strName,
+                // De qué semana es la casilla: sin esto, con todas abiertas salen cuatro
+                // «Pantalla de carga semanal» seguidas y ninguna dice cuál es cuál.
+                bGolden && objRow.objReward.bWeekly ? el("small", { text: `Semana ${objRow.objWeek.intIndex + 1}` }) : null
+            ].filter(Boolean)),
             el("span", { class: "was", text: fmtPercent(objRow.dblNow) }),
             el("span", { class: "arrow", "data-notr": true, text: "→" }),
             // Never quite one: it is a probability, and "100 %" promises something the maths
             // does not. The last tenth stays open however many chests go in.
             el("b", { class: "now", text: fmtPercent(Math.min(objRow.dblThen, 0.999)) })
         ]))),
+        intRest ? el("p", { class: "hint", text: plural(intRest, "casilla más, que acabaría más abajo", "casillas más, que acabarían más abajo") }) : null,
         bWorthSaying
             ? el("p", { class: "hint", text: `Para llegar al 50 % en «${objBest.objReward.strName}» harían falta unos ${fmtWhole(intPerDay)} cofres al día.` })
             : el("p", { class: "hint", text: "El de arriba del todo es el que más cerca acabaría." })
+    ]);
+};
+
+// Lo que sigue en juego de las otras semanas. Solo existe durante la Semana dorada: fuera de
+// ella, la casilla que se quedó vacía en la semana 2 ya no se puede llenar, y enseñarla sería
+// ofrecer algo que no se puede coger. Cada línea es una casilla sin tachar de otra semana, con
+// la probabilidad que llevas y el mismo botón de los cartones, porque tachar desde aquí es lo
+// que hace falta cuando el tesoro que cae es de hace tres semanas.
+const renderGoldenOthers = (objWeek, arrOpen, objTally) => {
+    const arrRows = arrOpen
+        .filter((objEntry) => objEntry.objReward.bWeekly && objEntry.objWeek.strKey !== objWeek.strKey)
+        .sort((objLeft, objRight) => objLeft.objWeek.intIndex - objRight.objWeek.intIndex);
+    if (!arrRows.length) return null;
+
+    return el("section", { class: "t-others" }, [
+        el("h2", { text: "Lo que sigue en juego de otras semanas" }),
+        el("p", { class: "hint", text: "Mientras dura la Semana dorada, los tesoros de las semanas anteriores vuelven al bote y tus cofres de estos días cuentan también para ellos. Lo que ya tienes se queda fuera del sorteo. El porcentaje es el de que ya te hubiera tocado." }),
+        el("div", { class: "rows" }, arrRows.map(({ objReward, objWeek: objOne }) => {
+            const strKey = getScopeKey(objReward, objOne);
+            const objItem = getItem(strKey);
+            const objOdds = getRewardOdds(objReward, objOne, objTally);
+            return el("div", { class: "row" }, [
+                el("div", { class: "pic" }, objItem.strImage
+                    ? el("img", { src: objItem.strImage, alt: "", loading: "lazy" })
+                    : el("span", { class: "glyph", text: objReward.strName.trim().charAt(0).toUpperCase() })),
+                el("div", { class: "who" }, [
+                    // El nombre del objeto ya viene en el idioma del lector; el de la casilla, no
+                    objItem.strName ? el("b", { "data-notr": true, text: objItem.strName }) : el("b", { text: objReward.strName }),
+                    // En tres trozos y no en una frase: entera, «Semana 1 · Pista de
+                    // improvisación semanal» casa con el patrón «Semana {0} de {1}» y sale
+                    // «Week 1 · Pista of improvisación semanal». Por partes, cada una se
+                    // traduce por lo que es.
+                    el("small", {}, [`Semana ${objOne.intIndex + 1}`, " · ", objReward.strName])
+                ]),
+                // La cifra sola, con su explicación en el aire y en el renglón de arriba: una
+                // leyenda por fila se comía el ancho del nombre y lo dejaba en «A$AP …»
+                el("div", { class: "odds figure", title: "de que ya te hubiera tocado", text: fmtPercent(objOdds.dblAtLeastOne) }),
+                el("button", {
+                    class: "btn small primary", text: "Lo tengo",
+                    onclick: () => changeTreasure((objData) => { objData.objWon[strKey] = true; })
+                })
+            ]);
+        }))
     ]);
 };
 
@@ -5303,14 +5606,22 @@ const renderTreasure = () => {
     const strSeasonMade = sayEstimated(intSeasonChests, countBetween(objTally.arrEstimated, dblSeasonFrom, dblSeasonTo), countBetween(objTally.arrGaps, dblSeasonFrom, dblSeasonTo));
 
     // Odds over the squares still open, each over its own chests. Gizmos and crossed squares stay out.
-    const arrMissing = getMissingRewards(objWeek);
+    //
+    // Durante la Semana dorada «las que siguen abiertas» ya no son las de esta semana: son las
+    // de todas, porque todas vuelven al bote. Y la probabilidad por cofre se pregunta por el
+    // momento en que se está, no por la de la tabla, que es lo que mete en la cuenta el ×2 de la
+    // semana y el multiplicador de una Hora del tesoro mientras corre.
+    const bGoldenNow = isGoldenNow();
+    const arrOpen = getOpenEntries(objWeek);
+    const dblNowChance = Date.now();
     let dblNoneMissing = 1;
     let dblNoNewPerChest = 1;
-    for (const objReward of arrMissing) {
-        dblNoneMissing *= 1 - getRewardOdds(objReward, objWeek, objTally).dblAtLeastOne;
-        dblNoNewPerChest *= 1 - 1 / objReward.dblOneIn;
+    for (const { objReward, objWeek: objOne } of arrOpen) {
+        dblNoneMissing *= 1 - getRewardOdds(objReward, objOne, objTally).dblAtLeastOne;
+        dblNoNewPerChest *= 1 - chanceAt(objReward, dblNowChance);
     }
-    const strMissing = arrMissing.length === 1 ? "el que te falta" : `alguno de los ${arrMissing.length} que te faltan`;
+    const strMissing = arrOpen.length === 1 ? "el que te falta" : `alguno de los ${arrOpen.length} que te faltan`;
+    const strNothingLeft = bGoldenNow ? "no te falta ningún tesoro del evento" : "no te falta ningún tesoro esta semana";
     const objSeason = getSeasonSummary(objTally);
     const objPace = getPace(objTally.arrMoments, objWeek);
     const dtLastDay = new Date(objWeek.dtEnd.getTime() - 1);
@@ -5351,8 +5662,8 @@ const renderTreasure = () => {
                     el("div", { class: "value figure", text: `${strSeasonMade ? "~" : ""}${fmtWhole(intSeasonChests)}` }),
                     el("div", { class: "label" }, ["cofres abiertos en la temporada", strSeasonMade ? el("small", { text: strSeasonMade }) : null])
                 ]),
-                el("div", {}, [el("div", { class: "value figure", text: arrMissing.length ? fmtPercent(1 - dblNoneMissing) : "–" }), el("div", { class: "label", text: arrMissing.length ? `de que ya te hubiera tocado ${strMissing}` : "no te falta ningún tesoro esta semana" })]),
-                el("div", {}, [el("div", { class: "value figure", text: arrMissing.length ? fmtPercent(1 - dblNoNewPerChest) : "–" }), el("div", { class: "label", text: arrMissing.length ? `de que el próximo cofre te dé ${strMissing}` : "nada nuevo que pueda salir" })]),
+                el("div", {}, [el("div", { class: "value figure", text: arrOpen.length ? fmtPercent(1 - dblNoneMissing) : "–" }), el("div", { class: "label", text: arrOpen.length ? `de que ya te hubiera tocado ${strMissing}` : strNothingLeft })]),
+                el("div", {}, [el("div", { class: "value figure", text: arrOpen.length ? fmtPercent(1 - dblNoNewPerChest) : "–" }), el("div", { class: "label", text: arrOpen.length ? `de que el próximo cofre te dé ${strMissing}` : "nada nuevo que pueda salir" })]),
                 el("div", {}, [
                     el("div", { class: "value figure", text: `${fmtWhole(objSeason.intWon)} de ${fmtWhole(objSeason.intTotal)}` }),
                     el("div", { class: "label", text: "tesoros de la temporada conseguidos" })
@@ -5366,14 +5677,16 @@ const renderTreasure = () => {
                 ])
             ]),
             renderTreasureHours(),
-            renderTreasurePace(objPace, objWeek, arrMissing, objTally)
+            renderTreasurePace(objPace, objWeek, arrOpen, objTally)
         ].filter(Boolean)),
         el("div", { class: "t-grid" }, getShownRewards().map((objReward) => renderTreasureCard(objReward, objWeek, objTally))),
+        bGoldenNow ? renderGoldenOthers(objWeek, arrOpen, objTally) : null,
         objApp.bTreasureEditing ? renderTreasureSettings(objWeek) : null,
         // El pie de página: ocho renglones de matices que importan la primera vez y ninguna de
         // las siguientes. Plegado, son una línea; abierto, está todo.
         el("details", { class: "t-note" }, [
             el("summary", { text: "Cómo se calcula" }),
+            getGoldenWindow() ? el("p", { text: "La Semana dorada, del 28 de noviembre al evento final del 5 de diciembre, cambia dos cosas: la probabilidad de cada atuendo dorado se dobla —uno de cada 781.250 cofres en vez de 1.562.500— y los tesoros de las cuatro semanas anteriores vuelven al bote, así que los cofres de estos días cuentan para todas las casillas que te falten y no solo para las de esta semana. El token y el resto de probabilidades no se mueven. Lo que ya tienes queda fuera del sorteo, que es por lo que cuanto menos te falta, antes sale lo que te falta." }) : null,
             objTally.arrGaps.length ? el("p", { text: "En «Probabilidad total» no se puede contar el cuarto hueco del escuadrón: casi cada partida lo llena alguien distinto, y la mayoría no usa el programa. Esos huecos se estiman a la media de cofres por partida de quien sí comparte, medida sobre vuestras partidas y no fijada en el programa. Las cifras que llevan algo estimado salen con «~» y dicen debajo de qué están hechas. Si la media se queda corta, tus probabilidades salen más bajas de lo que son, que es el lado bueno del que equivocarse." }) : null,
             el("p", { text: "Los dos porcentajes de arriba cuentan solo los tesoros sin tachar. Probabilidades por cofre publicadas por Epic (Fortnite Status, 7 de noviembre de 2026) para partidas normales. El cálculo usa los cofres, cofres especiales y cofres de espíritu de las partidas leídas, abiertos o rotos; Epic no ha dicho si todos los tipos de cofre cuentan igual. El cambio de semana (domingo, 14:00 UTC) no lo publica Epic: ajústalo en «Editar tesoros». Los objetos de cada semana tampoco salen en ninguna lista, así que el programa los busca en el catálogo del juego por el identificador interno con el que Epic marca los tesoros y rellena solo las casillas vacías; lo que escribas tú gana siempre. Las Horas del tesoro también se apuntan a mano: las horas son las que anunció Epic, pero algunos multiplicadores vienen de la prensa y no de Epic, así que conviene comprobarlos ahí mismo." })
         ])
@@ -6050,8 +6363,10 @@ const squadScoreCard = (objMatch, strSize = "half", bPrevious = false) => {
 // opening a chest is worth several, and it ends on a clock, so it belongs next to the timer.
 const treasureHourPill = () => {
     const dblNow = Date.now();
-    const objWindow = (objApp.objTreasure?.arrWindows ?? []).find((objItem) =>
-        dblNow >= new Date(objItem.strStart).getTime() && dblNow < new Date(objItem.strEnd).getTime());
+    // La Semana dorada no es una de estas: dura siete días, y un distintivo que lleva una semana
+    // encendido diciendo «quedan 8.400 min» no avisa de nada. Ella tiene el suyo.
+    const objWindow = (objApp.objTreasure?.arrWindows ?? []).find((objItem) => !objItem.bGolden
+        && dblNow >= new Date(objItem.strStart).getTime() && dblNow < new Date(objItem.strEnd).getTime());
     if (!objWindow) return null;
 
     // Each treasure gets its own multiplier, and they differ a lot: the golden outfit can be at
@@ -6061,6 +6376,21 @@ const treasureHourPill = () => {
     return el("span", { class: "l-pill treasure", title: "Los cofres valen más ahora mismo" }, [
         el("i"),
         `HORA DEL TESORO · HASTA ×${fmtNumber(dblBest)} · ${intLeft} min`
+    ]);
+};
+
+// Lo que le queda al evento, también como distintivo. Solo aparece en la última semana: antes de
+// eso la cuenta atrás no dice nada que no diga el calendario, y en cuanto el evento termina se
+// va sola. Lo que avisa es que estos tesoros dejan de salir, no que haya que darse prisa.
+const INT_EVENT_PILL_DAYS = 8;
+const eventEndPill = () => {
+    if (!objApp.objTreasure) return null;
+    const dblLeft = getSeasonBounds().dblTo - Date.now();
+    if (dblLeft <= 0 || dblLeft > INT_EVENT_PILL_DAYS * 86400000) return null;
+    return el("span", { class: `l-pill event${isGoldenNow() ? " golden" : ""}`, title: "Cuando termine, los tesoros de este evento dejan de salir" }, [
+        el("i"),
+        "EL EVENTO ACABA EN ",
+        el("b", { "data-notr": true, text: fmtCountdown(dblLeft) })
     ]);
 };
 
@@ -6268,14 +6598,19 @@ const renderLive = () => {
 
     // Odds that this match alone has rolled one of the treasures
     // Odds that this match gave a treasure still missing in its week, chest by chest (Treasure Hours included)
-    const arrMissing = objApp.objTreasure ? getMissingRewards(getWeekAt(new Date(objMatch.startedAt))) : [];
+    // Durante la Semana dorada no son las casillas de su semana: son las de todas, porque todas
+    // volvieron al bote. Se pregunta por el momento de la partida y no por el de ahora, que una
+    // partida de hace tres semanas no se jugó con el bote abierto.
     const dblMatchStart = new Date(objMatch.startedAt).getTime();
+    const arrMissing = objApp.objTreasure ? getOpenEntries(getWeekAt(new Date(objMatch.startedAt)), dblMatchStart) : [];
     let dblNoNewTreasure = 1;
     for (const objOpening of objMatch.openings) {
         if (!ARR_CHEST_CATEGORIES.includes(objOpening.category)) continue;
-        for (const objReward of arrMissing) dblNoNewTreasure *= 1 - chanceAt(objReward, dblMatchStart + objOpening.t * 1000);
+        for (const { objReward } of arrMissing) dblNoNewTreasure *= 1 - chanceAt(objReward, dblMatchStart + objOpening.t * 1000);
     }
-    const strMissingNote = arrMissing.length ? `Sobre ${arrMissing.length === 1 ? "el tesoro que te falta" : `los ${arrMissing.length} tesoros que te faltan`}; los Gizmos no cuentan` : "No te falta ningún tesoro esta semana";
+    const strMissingNote = arrMissing.length
+        ? `Sobre ${arrMissing.length === 1 ? "el tesoro que te falta" : `los ${arrMissing.length} tesoros que te faltan`}; los Gizmos no cuentan`
+        : isGoldenAt(dblMatchStart) ? "No te falta ningún tesoro del evento" : "No te falta ningún tesoro esta semana";
 
     const strRecord = !objHabits.intMatches ? "Aún no hay récord que batir"
         : intChests > objHabits.intRecord ? `Récord nuevo: el anterior era ${objHabits.intRecord}`
@@ -6338,6 +6673,7 @@ const renderLive = () => {
             el("div", { class: "l-top" }, [
                 el("span", { class: `l-pill ${objContext.strPillClass}` }, [el("i"), objContext.strPill]),
                 treasureHourPill(),
+                eventEndPill(),
                 el("div", { class: "l-meta" }, [el("b", { text: `Partida de las ${new Date(objMatch.startedAt).toLocaleTimeString(STR_LOCALE, { hour: "2-digit", minute: "2-digit" })}` }), objContext.bEnding ? "Recuento en camino" : "El recuento sale al terminar"]),
                 el("span", { class: "grow" }),
                 el("div", { class: `l-timer figure${bInRush ? " rush" : ""}` }, [el("span", { id: "elLiveTimer", text: fmtClock(dblNow) }), el("small", { text: objContext.bEnding ? "duración de tu partida" : "minuto de partida" })])
@@ -6359,7 +6695,7 @@ const renderLive = () => {
                 tile(objHabits.intMatches ? fmtNumber(objHabits.totalAt(dblLeaveSeconds)) : "–", `cofres que sueles llevar en el minuto ${Math.round(dblLeaveSeconds / 60)}`, null),
                 tile(objHabits.intMatches ? String(objHabits.bestAt(dblLeaveSeconds)) : "–", "tu mejor hora punta", `Cofres antes del minuto ${Math.round(dblLeaveSeconds / 60)}`),
                 tile(objHabits.intMatches ? fmtNumber(objHabits.dblMeanTotal) : "–", "cofres de media por partida", null),
-                tile(arrMissing.length ? fmtPercent(1 - arrMissing.reduce((dblNone, objReward) => dblNone * (1 - chanceAt(objReward, Date.now())), 1)) : "–", "de tesoro nuevo en cada cofre", strMissingNote),
+                tile(arrMissing.length ? fmtPercent(1 - arrMissing.reduce((dblNone, { objReward }) => dblNone * (1 - chanceAt(objReward, Date.now())), 1)) : "–", "de tesoro nuevo en cada cofre", strMissingNote),
                 elRush,
                 el("div", { class: `l-card ${elLockedSide ? "wide" : "full"}` }, [el("h2", { text: "Tu ritmo habitual, minuto a minuto" }), elUsualPace]),
                 elLockedSide
@@ -6376,6 +6712,10 @@ const renderLive = () => {
     elLive.replaceChildren(...[
         el("div", { class: "l-top" }, [
             el("span", { class: `l-pill ${objContext.strPillClass}` }, [el("i"), objContext.strPill]),
+            // La Hora del tesoro faltaba justo aquí, que es la pantalla que se mira mientras se
+            // juega: estaba solo en la de la partida cerrada, que es cuando ya no sirve de nada.
+            treasureHourPill(),
+            eventEndPill(),
             el("div", { class: "l-meta" }, [el("b", { text: `Partida de las ${new Date(objMatch.startedAt).toLocaleTimeString(STR_LOCALE, { hour: "2-digit", minute: "2-digit" })}` }), `${objMatch.modeLabel}${objMatch.ownerName ? `, ${objMatch.ownerName}` : ""}`]),
             el("span", { class: "grow" }),
             el("div", { class: `l-timer figure${bInRush ? " rush" : ""}` }, [el("span", { id: "elLiveTimer", text: fmtClock(dblNow) }), el("small", { text: bLive ? "minuto de partida" : "duración de tu partida" })])
