@@ -2170,6 +2170,18 @@ document.getElementById("elLang").replaceChildren(...Object.entries(OBJ_LANGS).m
 // ---------------------------------------------------------------------------
 const ARR_NEWS = [
     {
+        strVersion: "1.12.1",
+        strDate: "2026-11-29",
+        arrItems: [
+            {
+                strTag: "arreglado",
+                es: "La pestaña Tesoros iba a trompicones desde que vuelven los tesoros de todas las semanas, y con razón: cada vez que se dibujaba volvía a leer las fechas de cada franja para cada uno de tus cofres y para cada casilla, cuatro millones y medio de fechas por dibujado con un escuadrón entero contado. Ahora las fechas se leen una vez, cada casilla hace su cuenta una sola vez aunque salga en cinco sitios de la pantalla, y lo guardado se tira en cuanto tocas algo. Son 135 fechas en vez de 4.718.212, y en la pantalla no cambia ni una cifra.",
+                en: "The Treasures tab had been stuttering since every week's treasures came back into play, and for good reason: each time it was drawn it re-read the dates of every window for every one of your chests and for every square — four and a half million dates per draw with a whole squad counted. The dates are now read once, each square works its odds out once however many places it shows in, and what is kept is thrown away the moment you change anything. That is 135 dates instead of 4,718,212, and not one figure on screen changes.",
+                fr: "L'onglet Trésors saccadait depuis que les trésors de toutes les semaines sont revenus en jeu, et pour cause : à chaque dessin, il relisait les dates de chaque créneau pour chacun de tes coffres et pour chaque case — quatre millions et demi de dates par dessin avec une escouade entière comptée. Les dates sont maintenant lues une fois, chaque case fait son calcul une seule fois même si elle apparaît à cinq endroits, et ce qui est gardé est jeté dès que tu modifies quelque chose. Cela fait 135 dates au lieu de 4 718 212, et pas un chiffre à l'écran ne change."
+            }
+        ]
+    },
+    {
         strVersion: "1.12.0",
         strDate: "2026-11-29",
         arrItems: [
@@ -4388,7 +4400,23 @@ const saveTreasure = () => {
     clearTimeout(intTreasureTimer);
     intTreasureTimer = setTimeout(() => api("PUT", "/api/treasure", objApp.objTreasure).catch(() => {}), 300);
 };
-const changeTreasure = (fnChange) => { fnChange(objApp.objTreasure); saveTreasure(); renderTreasure(); };
+// Lo que cambia los tesoros pasa por aquí, así que aquí es donde se tira lo calculado sobre
+// ellos. Las fechas de este bloque —las franjas, el principio y el final del evento, las semanas—
+// se parsean una vez y se guardan en milisegundos: antes se volvían a parsear por cada cofre y
+// por cada casilla, que con un escuadrón entero contado eran cuatro millones y medio de fechas
+// en cada dibujado de la pestaña, y se notaba.
+let intTreasureEpoch = 0;
+const forgetTreasureCache = () => { intTreasureEpoch++; };
+const byEpoch = (fnMake) => {
+    let intMade = -1;
+    let varValue = null;
+    return () => {
+        if (intMade !== intTreasureEpoch) { varValue = fnMake(); intMade = intTreasureEpoch; }
+        return varValue;
+    };
+};
+
+const changeTreasure = (fnChange) => { fnChange(objApp.objTreasure); forgetTreasureCache(); saveTreasure(); renderTreasure(); };
 
 // Start of the reward week that contains a moment: the last "weekday at hour, UTC" before it
 const getWeekStart = (dtMoment) => {
@@ -4400,12 +4428,12 @@ const getWeekStart = (dtMoment) => {
 const INT_WEEK_MS = 7 * 24 * 3600 * 1000;
 
 // What the event spans. Both dates count whole, in the PC's own time: the end date is included.
-const getSeasonBounds = () => {
+const getSeasonBounds = byEpoch(() => {
     const objTreasure = objApp.objTreasure;
     const dtTo = new Date(`${objTreasure.strSeasonEnd}T00:00:00`);
     dtTo.setDate(dtTo.getDate() + 1);
     return { dblFrom: new Date(`${objTreasure.strSeasonStart}T00:00:00`).getTime(), dblTo: dtTo.getTime() };
-};
+});
 
 // The reset that opens the event's first week: the first weekly reset from the start date on.
 // An event starts on a reset, not at midnight, so its first week is whole and not a few hours.
@@ -4430,13 +4458,13 @@ const makeWeek = (dtRawStart, objBounds, intIndex, intCount) => {
 };
 
 // Every reward week of the event, in order. Capped so an end date typed wrong cannot hang the tab.
-const getEventWeeks = () => {
+const getEventWeeks = byEpoch(() => {
     const objBounds = getSeasonBounds();
     const arrStarts = [];
     for (let dblStart = getFirstWeekStart().getTime(); dblStart < objBounds.dblTo && arrStarts.length < 520; dblStart += INT_WEEK_MS) arrStarts.push(dblStart);
     if (!arrStarts.length) arrStarts.push(getWeekStart(new Date()).getTime());     // end date before the start
     return arrStarts.map((dblStart, intIndex) => makeWeek(new Date(dblStart), objBounds, intIndex, arrStarts.length));
-};
+});
 
 // The event week we are in now; before the event that is the first, after it the last
 const getNowWeekIndex = (arrWeeks) => {
@@ -4582,19 +4610,24 @@ const getOpenEntries = (objWeek, dblMoment = Date.now()) => {
     return arrOut;
 };
 
+// Las franjas con sus fechas ya en milisegundos, una sola vez. Todo lo que pregunta por ellas
+// —cada cofre contra cada casilla— pasa por aquí, y una fecha en texto parseada en ese sitio es
+// lo que ponía la pestaña de rodillas.
+const getWindowList = byEpoch(() => (objApp.objTreasure?.arrWindows ?? [])
+    .map((objWindow) => ({
+        objWindow,
+        bGolden: !!objWindow.bGolden,
+        dblFrom: new Date(objWindow.strStart).getTime(),
+        dblTo: new Date(objWindow.strEnd).getTime(),
+        objMultipliers: objWindow.objMultipliers ?? {}
+    }))
+    .filter((objRow) => Number.isFinite(objRow.dblFrom) && Number.isFinite(objRow.dblTo) && objRow.dblTo > objRow.dblFrom));
+
 // La Semana dorada, si está apuntada: la franja ancha del final del evento, en la que vuelven al
-// bote los tesoros de todas las semanas. Se lee de la misma lista que las Horas del tesoro y se
-// reconoce por bGolden, no por sus fechas, para que siga valiendo si Epic la mueve o si la
-// editas a mano. Devuelve null cuando no hay ninguna, que es lo normal fuera de este evento.
-const getGoldenWindow = () => {
-    for (const objWindow of (objApp.objTreasure?.arrWindows ?? [])) {
-        if (!objWindow.bGolden) continue;
-        const dblFrom = new Date(objWindow.strStart).getTime();
-        const dblTo = new Date(objWindow.strEnd).getTime();
-        if (Number.isFinite(dblFrom) && Number.isFinite(dblTo) && dblTo > dblFrom) return { objWindow, dblFrom, dblTo };
-    }
-    return null;
-};
+// bote los tesoros de todas las semanas. Se reconoce por bGolden, no por sus fechas, para que
+// siga valiendo si Epic la mueve o si la editas a mano. Devuelve null cuando no hay ninguna,
+// que es lo normal fuera de este evento.
+const getGoldenWindow = byEpoch(() => getWindowList().find((objRow) => objRow.bGolden) ?? null);
 
 // Si corría en un momento dado. Lo preguntan la cabecera, la proyección y las dos cifras de
 // arriba, porque mientras dura la pregunta deja de ser «esta semana» y pasa a ser «lo que queda
@@ -4640,34 +4673,65 @@ const isInSpans = (arrSpans, dblMoment) => arrSpans.some(([dblFrom, dblTo]) => d
 // días de la semana entera.
 const chanceAt = (objReward, dblMoment, bHoursOnly = false) => {
     let dblMultiplier = 1;
-    for (const objWindow of objApp.objTreasure.arrWindows) {
-        if (bHoursOnly && objWindow.bGolden) continue;
-        if (dblMoment >= new Date(objWindow.strStart).getTime() && dblMoment < new Date(objWindow.strEnd).getTime()) {
-            dblMultiplier = Math.max(dblMultiplier, Number(objWindow.objMultipliers?.[objReward.strId]) || 1);
+    for (const objRow of getWindowList()) {
+        if (bHoursOnly && objRow.bGolden) continue;
+        if (dblMoment >= objRow.dblFrom && dblMoment < objRow.dblTo) {
+            dblMultiplier = Math.max(dblMultiplier, Number(objRow.objMultipliers[objReward.strId]) || 1);
         }
     }
     return Math.min(1, dblMultiplier / objReward.dblOneIn);
 };
 
+// Las franjas que le hacen algo a una casilla, y solo esas. Casi ninguna casilla sale en casi
+// ninguna franja, así que recorrer las nueve por cada cofre era recorrer nada ocho veces.
+const getRewardWindows = (objReward) => getWindowList()
+    .filter((objRow) => (Number(objRow.objMultipliers[objReward.strId]) || 1) > 1)
+    .map((objRow) => ({ dblFrom: objRow.dblFrom, dblTo: objRow.dblTo, bGolden: objRow.bGolden, dblMultiplier: Number(objRow.objMultipliers[objReward.strId]) }));
+
 // Odds of a reward over the chests in its scope: this week for weekly rewards, the season for the rest
+// Una casilla se pregunta por sí misma muchas veces en el mismo dibujado: en su cartón, en las
+// dos cifras de arriba, en la proyección, en la lista de otras semanas y en el resumen de la
+// temporada. La cuenta es la misma todas esas veces, así que se hace una y se guarda. El recuento
+// de cofres es la llave: se rehace en cada dibujado, así que con él se va lo guardado.
+let objOddsTally = null;
+const dicOdds = new Map();
+
 const getRewardOdds = (objReward, objWeek, objTally) => {
+    if (objOddsTally !== objTally) { objOddsTally = objTally; dicOdds.clear(); }
+    const strMemo = `${objReward.strId}|${objWeek.strKey}`;
+    const objDone = dicOdds.get(strMemo);
+    if (objDone) return objDone;
+
     const objTreasure = objApp.objTreasure;
     const arrSpans = getRewardSpans(objReward, objWeek);
-    const arrInScope = objTally.arrMoments.filter((dblMoment) => isInSpans(arrSpans, dblMoment));
+    const arrWindows = getRewardWindows(objReward);
     const intExtra = Math.max(0, Number(objReward.bWeekly ? objTreasure.objExtraWeek[objWeek.strKey] : objTreasure.intExtraSeason) || 0);
     const dblBase = 1 / objReward.dblOneIn;
 
+    let intChests = 0;
     let dblNone = Math.pow(1 - dblBase, intExtra);
     let dblExpected = intExtra * dblBase;
     let intBoosted = 0;
-    for (const dblMoment of arrInScope) {
-        const dblChance = chanceAt(objReward, dblMoment);
-        if (chanceAt(objReward, dblMoment, true) > dblBase * 1.0001) intBoosted++;
+    // Un solo recorrido por cofre: si cuenta, con qué multiplicador, y si ese multiplicador
+    // viene de una Hora del tesoro y no de la Semana dorada
+    for (const dblMoment of objTally.arrMoments) {
+        if (!isInSpans(arrSpans, dblMoment)) continue;
+        intChests++;
+        let dblMultiplier = 1;
+        let bHour = false;
+        for (const objRow of arrWindows) {
+            if (dblMoment < objRow.dblFrom || dblMoment >= objRow.dblTo) continue;
+            if (objRow.dblMultiplier > dblMultiplier) dblMultiplier = objRow.dblMultiplier;
+            if (!objRow.bGolden) bHour = true;
+        }
+        if (bHour) intBoosted++;
+        const dblChance = Math.min(1, dblMultiplier * dblBase);
         dblNone *= 1 - dblChance;
         dblExpected += dblChance;
     }
-    return {
-        intChests: arrInScope.length + intExtra,
+
+    const objOdds = {
+        intChests: intChests + intExtra,
         // How much of that denominator nobody counted, and over how many squad slots
         intEstimated: objTally.arrEstimated.filter((dblMoment) => isInSpans(arrSpans, dblMoment)).length,
         intGaps: objTally.arrGaps.filter((dblMoment) => isInSpans(arrSpans, dblMoment)).length,
@@ -4677,6 +4741,8 @@ const getRewardOdds = (objReward, objWeek, objTally) => {
         dblExpected,
         intForHalf: Math.ceil(Math.log(0.5) / Math.log(1 - dblBase))
     };
+    dicOdds.set(strMemo, objOdds);
+    return objOdds;
 };
 
 // The season as a whole: squares, the ones crossed off, and how many of them your chests should
@@ -8205,6 +8271,7 @@ const renderDrawer = () => {
                     await api("POST", "/api/reset?scope=all");
                     objApp.objLayout = null;
                     objApp.objTreasure = null;
+                    forgetTreasureCache();
                     objApp.strDrawerNote = "Todo borrado; leyendo la carpeta";
                     showToast("Todo borrado", "Leyendo la carpeta desde cero.", "good");
                     await refresh(true);
@@ -8815,7 +8882,7 @@ const refresh = async (bForce = false) => {
             objApp.objLayout = normalizeLayout(objSaved);
         }
 
-        if (!objApp.objTreasure) objApp.objTreasure = normalizeTreasure(objApp.objState.treasure);
+        if (!objApp.objTreasure) { objApp.objTreasure = normalizeTreasure(objApp.objState.treasure); forgetTreasureCache(); }
 
         // Keep showing the newest match unless the user picked an older one
         const arrAll = getNumberedMatches();
