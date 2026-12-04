@@ -2170,6 +2170,18 @@ document.getElementById("elLang").replaceChildren(...Object.entries(OBJ_LANGS).m
 // ---------------------------------------------------------------------------
 const ARR_NEWS = [
     {
+        strVersion: "1.12.2",
+        strDate: "2026-12-04",
+        arrItems: [
+            {
+                strTag: "nuevo",
+                es: "Dos Horas del tesoro más, que no estaban en el calendario de nadie. La primera la anunció Epic esta misma tarde, de regalo, «para celebrar los 100 millones de jugadores» de Cazatesoros: dura tres horas y no dos, de 00:00 a 03:00 de la madrugada del sábado, con el token a ×3 —uno de cada 45.833 cofres en vez de 137.500— y el atuendo dorado a ×30. La segunda es la última de verdad: el sábado, de 17:20 a 19:20, y es la grande. El token sube a ×10, uno de cada 13.750 cofres, lo más alto de todo el evento; el atuendo dorado va a ×20 y el vehículo a ×10. Acaba justo cuando abren las puertas del evento final «Fuera de Tiempo». Los cofres que abras dentro de cualquiera de las dos ya cuentan con su multiplicador.",
+                en: "Two more Treasure Hours, which were on nobody's calendar. Epic announced the first one this very afternoon, as a gift, “to celebrate 100 million players” of Treasure Hunters: it runs three hours and not two, from 11 PM to 2 AM UTC, with the token at ×3 — one chest in 45,833 instead of 137,500 — and the golden outfit at ×30. The second is the real last one: Saturday, 4:20 PM to 6:20 PM UTC, and it is the big one. The token goes up to ×10, one chest in 13,750, the highest of the whole event; the golden outfit to ×20 and the vehicle to ×10. It ends just as the doors open for the Out of Time finale. Chests you open inside either of them already count with its multiplier.",
+                fr: "Deux Heures du trésor de plus, qui n'étaient au calendrier de personne. Epic a annoncé la première cet après-midi même, en cadeau, « pour célébrer les 100 millions de joueurs » de Chasseurs de trésors : elle dure trois heures et non deux, de 23:00 à 02:00 UTC, avec le jeton à ×3 — un coffre sur 45 833 au lieu de 137 500 — et la tenue dorée à ×30. La seconde est la vraie dernière : samedi, de 16:20 à 18:20 UTC, et c'est la grande. Le jeton monte à ×10, un coffre sur 13 750, le plus haut de tout l'événement ; la tenue dorée à ×20 et le véhicule à ×10. Elle se termine juste quand les portes de l'événement final « Hors du temps » s'ouvrent. Les coffres ouverts dans l'une ou l'autre comptent déjà avec son multiplicateur."
+            }
+        ]
+    },
+    {
         strVersion: "1.12.1",
         strDate: "2026-11-29",
         arrItems: [
@@ -2193,9 +2205,9 @@ const ARR_NEWS = [
             },
             {
                 strTag: "nuevo",
-                es: "Las dos últimas Horas del tesoro del evento: la del sábado 28 a las 20:00 y la de la madrugada del domingo a las 03:00. La de la tarde va con el atuendo dorado a ×15 —que es el ×7,5 de siempre sobre el ×2 de la Semana dorada—, el vehículo a ×10 y el token a ×1,5. La de la madrugada vuelve a ser la reforzada, con el token al doble: uno de cada 68.750 cofres. Los cofres que abriste dentro de cualquiera de las dos ya cuentan con su multiplicador.",
-                en: "The event's last two Treasure Hours: Saturday the 28th at 7 PM UTC and the small hours of Sunday at 2 AM UTC. The afternoon session runs with the golden outfit at ×15 — the usual ×7.5 on top of Golden Week's ×2 —, the vehicle at ×10 and the token at ×1.5. The night one is the boosted one again, with the token at double: one chest in 68,750. The chests you opened inside either of them already count with its multiplier.",
-                fr: "Les deux dernières Heures du trésor de l'événement : celle du samedi 28 à 19:00 UTC et celle de la nuit de dimanche à 02:00 UTC. La session de l'après-midi tourne avec la tenue dorée à ×15 — le ×7,5 habituel par-dessus le ×2 de la Semaine dorée —, le véhicule à ×10 et le jeton à ×1,5. Celle de la nuit est à nouveau la renforcée, avec le jeton au double : un coffre sur 68 750. Les coffres ouverts dans l'une ou l'autre comptent déjà avec son multiplicateur."
+                es: "Las dos Horas del tesoro del último fin de semana: la del sábado 28 a las 20:00 y la de la madrugada del domingo a las 03:00. La de la tarde va con el atuendo dorado a ×15 —que es el ×7,5 de siempre sobre el ×2 de la Semana dorada—, el vehículo a ×10 y el token a ×1,5. La de la madrugada vuelve a ser la reforzada, con el token al doble: uno de cada 68.750 cofres. Los cofres que abriste dentro de cualquiera de las dos ya cuentan con su multiplicador.",
+                en: "The last weekend's two Treasure Hours: Saturday the 28th at 7 PM UTC and the small hours of Sunday at 2 AM UTC. The afternoon session runs with the golden outfit at ×15 — the usual ×7.5 on top of Golden Week's ×2 —, the vehicle at ×10 and the token at ×1.5. The night one is the boosted one again, with the token at double: one chest in 68,750. The chests you opened inside either of them already count with its multiplier.",
+                fr: "Les deux Heures du trésor du dernier week-end : celle du samedi 28 à 19:00 UTC et celle de la nuit de dimanche à 02:00 UTC. La session de l'après-midi tourne avec la tenue dorée à ×15 — le ×7,5 habituel par-dessus le ×2 de la Semaine dorée —, le véhicule à ×10 et le jeton à ×1,5. Celle de la nuit est à nouveau la renforcée, avec le jeton au double : un coffre sur 68 750. Les coffres ouverts dans l'une ou l'autre comptent déjà avec son multiplicateur."
             },
             {
                 strTag: "nuevo",
@@ -4150,7 +4162,7 @@ const renderTable = (elBody, { arrMatches, objSelected }) => {
 // Everything here can be edited from the tab, so a new season only needs new numbers.
 // Bumped when this file brings data an older copy cannot have: on loading, normalizeTreasure
 // folds in what is new (today's Treasure Hours) without touching what the player edited.
-const INT_TREASURE_VERSION = 10;
+const INT_TREASURE_VERSION = 11;
 
 const defaultTreasure = () => ({
     intVersion: INT_TREASURE_VERSION,
@@ -4220,7 +4232,23 @@ const defaultTreasure = () => ({
         // nadie con esas palabras: sale del ×10 que la prensa da a las sesiones reforzadas por
         // el ×2 de la Semana dorada, y es el mismo par de cifras con el que corrieron las noches
         // del 8 y el 22. Queda dicho que es deducido; de las dos, la que importa es la del token.
-        { strStart: "2026-11-29T02:00:00Z", strEnd: "2026-11-29T04:00:00Z", objMultipliers: { token: 2, gold: 20 } }
+        { strStart: "2026-11-29T02:00:00Z", strEnd: "2026-11-29T04:00:00Z", objMultipliers: { token: 2, gold: 20 } },
+        // 4 de diciembre, una franja de regalo que no estaba en el calendario: Epic la anunció
+        // esa misma tarde «para celebrar los 100 millones de jugadores» de Cazatesoros. Dura
+        // tres horas y no dos, de 18:00 a 21:00 ET, y es la única del evento que lo hace.
+        // El token sube a ×3, que no se había visto antes —uno de cada 45.833 cofres en vez de
+        // 137.500—, y el atuendo dorado a ×30. El ×30 es el total contra la probabilidad
+        // original, que es como se cuenta todo en esta lista: Epic lo escribe «30x Gold Outfits
+        // (15x w/ 2x Golden Week Boost)», o sea el ×15 de la franja por el ×2 de la semana.
+        // Del vehículo no dijo nada, así que aquí no va.
+        { strStart: "2026-12-04T23:00:00Z", strEnd: "2026-12-05T02:00:00Z", objMultipliers: { token: 3, gold: 30 } },
+        // 5 de diciembre, la última de verdad: de 11:20 a 13:20 ET, dos horas que terminan justo
+        // cuando abren las puertas del evento final «Fuera de Tiempo» (14:00 ET). Es la del
+        // token, que llega a ×10: uno de cada 13.750 cofres, lo más alto de todo el evento. El
+        // atuendo dorado va a ×20 —el ×10 de la franja por el ×2 de la Semana dorada— y el
+        // vehículo a ×10. Epic publicó primero un «10x Gold Outfits (5x w/ 2x Golden Week
+        // Boost)» que luego corrigió; lo de aquí es la cifra corregida, la que da la prensa.
+        { strStart: "2026-12-05T16:20:00Z", strEnd: "2026-12-05T18:20:00Z", objMultipliers: { token: 10, gold: 20, vehicle: 10 } }
     ]
 });
 
@@ -4387,6 +4415,14 @@ const normalizeTreasure = (objSaved) => {
     // comienzo y solo una vez, como todas las anteriores: una franja borrada a propósito no
     // vuelve en cada arranque, y lo que ya estuviera apuntado a esas horas se queda tal cual.
     if (intSaved < 10) {
+        const setStarts = new Set(objOut.arrWindows.map((objWindow) => objWindow.strStart));
+        for (const objWindow of objDefault.arrWindows) if (!setStarts.has(objWindow.strStart)) objOut.arrWindows.push(objWindow);
+        objOut.arrWindows.sort((objLeft, objRight) => String(objLeft.strStart).localeCompare(String(objRight.strStart)));
+    }
+    // La franja de regalo del 4 de diciembre y la última de todas, la del 5. Se añaden por hora
+    // de comienzo y solo una vez, como todas las anteriores: una franja borrada a propósito no
+    // vuelve en cada arranque, y lo que ya estuviera apuntado a esas horas se queda tal cual.
+    if (intSaved < 11) {
         const setStarts = new Set(objOut.arrWindows.map((objWindow) => objWindow.strStart));
         for (const objWindow of objDefault.arrWindows) if (!setStarts.has(objWindow.strStart)) objOut.arrWindows.push(objWindow);
         objOut.arrWindows.sort((objLeft, objRight) => String(objLeft.strStart).localeCompare(String(objRight.strStart)));
